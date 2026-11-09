@@ -7,7 +7,6 @@ app = marimo.App(width="medium")
 @app.cell
 def _():
     import pandas as pd
-    import numpy as np
 
     return (pd,)
 
@@ -22,7 +21,7 @@ def _(pd):
 
 @app.cell
 def _(df):
-    # Preparing the dataset 
+    # Preparing the dataset
     # Preparation:
     # * Fill missing values with zeros.
     # * Do the split with these exact calls:
@@ -57,7 +56,7 @@ def _(df_train, df_val):
 @app.cell
 def _(X_train, y_train):
     # Question 1
-    # Let's train a decision tree regressor to predict the `fuel_efficiency_mpg` variable. 
+    # Let's train a decision tree regressor to predict the `fuel_efficiency_mpg` variable.
     # * Train a model with `max_depth=1`.
     from sklearn.tree import DecisionTreeRegressor
 
@@ -151,7 +150,7 @@ def _(
         # * Try different values of `max_depth`: `[10, 15, 20, 25]`
         # * For each of these values,
         #   * try different values of `n_estimators` from `[10, 50, 100, 150]`
-        #   * calculate the mean RMSE 
+        #   * calculate the mean RMSE
         #   * Fix the random seed: `random_state=1`
         # What's the best `max_depth`, using the mean RMSE?
 
@@ -182,13 +181,13 @@ def _(
 def _(RandomForestRegressor, X_train, dv, pd, y_train):
     def _():
         # Question 5
-        # We can extract feature importance information from tree-based models. 
-        # At each step of the decision tree learning algorithm, it finds the best split. 
-        # When doing it, we can calculate "gain" - the reduction in impurity before and after the split. 
+        # We can extract feature importance information from tree-based models.
+        # At each step of the decision tree learning algorithm, it finds the best split.
+        # When doing it, we can calculate "gain" - the reduction in impurity before and after the split.
         # This gain is quite useful in understanding what are the important features for tree-based models.
         # In Scikit-Learn, tree-based models contain this information in the
         # [`feature_importances_`](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html#sklearn.ensemble.RandomForestRegressor.feature_importances_)
-        # field. 
+        # field.
         # For this homework question, we'll find the most important feature:
         # * Train the model with these parameters:
         #   * `n_estimators=10`,
@@ -236,13 +235,13 @@ def _(X_train, X_val, dv, pd, y_train, y_val):
     watchlist = [(dtrain, 'train'), (dval, 'val')]
 
     xgb_params = {
-        # 'eta': 0.3, 
+        # 'eta': 0.3,
         'max_depth': 6,
         'min_child_weight': 1,
-    
+
         'objective': 'reg:squarederror',
         'nthread': 8,
-    
+
         'seed': 1,
         'verbosity': 1,
     }
@@ -252,7 +251,7 @@ def _(X_train, X_val, dv, pd, y_train, y_val):
     for eta in [0.3, 0.1]:
         xgb_params["eta"] = eta
         results = {}
-        model = xgb.train(
+        xgb.train(
             xgb_params,
             dtrain,
             num_boost_round=100,
