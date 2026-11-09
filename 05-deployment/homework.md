@@ -80,9 +80,6 @@ Do not regenerate the lockfile for the graded run; use `uv sync --locked`.
 
 ### Solution
 
-I used `uv sync --locked` for the environment and checked Scikit-Learn's
-version with:
-
 ```bash
 uv run python -c "import sklearn; print(sklearn.__version__)"
 ```
@@ -119,9 +116,6 @@ answer from a list.
 
 ### Solution
 
-I used [q3.py](q3.py) to load the pipeline with `pickle` and normalize the lead
-before calling `predict_proba`:
-
 ```python
 with MODEL_PATH.open("rb") as model_file:
     pipeline = pickle.load(model_file)
@@ -130,7 +124,7 @@ record = normalize_record(CLIENT)
 first = float(pipeline.predict_proba([record])[0, 1])
 ```
 
-The script rounds the probability to three decimal places:
+The script ([q3.py](q3.py)) rounds the probability to three decimal places:
 
 ```bash
 uv run python q3.py
@@ -189,8 +183,6 @@ Report `conversion_probability` rounded to three decimal places. The same
 `[0, 1]` and a boolean `conversion` field.
 
 ### Solution
-
-I sent the second lead to `POST /predict` using the curl command above:
 
 **Result**:
 
@@ -262,9 +254,6 @@ returns `{"status":"ok", ...}` and the model checksum recorded in
 
 ### Solution
 
-I compared the model checksum in `model_metadata.json` with `/health` on
-port `9696`:
-
 ```bash
 cat model_metadata.json | jq .model_sha256
 ```
@@ -284,8 +273,6 @@ curl -s http://localhost:9696/health
 ```json
 {"status":"ok","model_sha256":"1646bbdcd38d4f044da6b630c5b332c93a314245a8c21929011c42de51f629f1","feature_defaults_sha256":"1694f842b908fac9f53c0cc19be6d91f934befc63af23cc32fefafde69acd0cd"}
 ```
-
-I used the provided client to send the same lead as Q4:
 
 ```bash
 uv run q6_test.py

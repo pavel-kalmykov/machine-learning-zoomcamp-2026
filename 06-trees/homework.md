@@ -36,7 +36,6 @@ df_train, df_val = train_test_split(
 
 * Use `DictVectorizer(sparse=True)` to turn the dataframes into matrices.
 
-
 ## Question 1
 
 Let's train a decision tree regressor to predict the `fuel_efficiency_mpg` variable. 
@@ -54,6 +53,28 @@ original column name.
 * `'origin'`
 * `'fuel_type'`
 
+### Solution
+
+```python
+feature_names = dv.get_feature_names_out()
+print(export_text(dt, feature_names=list(feature_names)))
+print(feature_names[dt.tree_.feature[0]])
+```
+
+The split is a numeric threshold, so the feature name is the original column
+(the tree comes from the Marimo notebook, [hw06.py](hw06.py)):
+
+**Result**:
+
+```text
+|--- model_year <= 1997.50
+|   |--- value: [28.61]
+|--- model_year >  1997.50
+|   |--- value: [31.17]
+model_year
+```
+
+**Answer**: `model_year`
 
 ## Question 2
 
@@ -71,6 +92,23 @@ What's the RMSE of this model on the validation data?
 * 18.37
 * 183.7
 
+### Solution
+
+```python
+rf = RandomForestRegressor(n_estimators=10, random_state=1, n_jobs=-1)
+rf.fit(X_train, y_train)
+root_mean_squared_error(y_val, rf.predict(X_val))
+```
+
+**Result** (RMSE on validation):
+
+```text
+1.8393827905033797
+```
+
+Only `1.837` is in range among the options.
+
+**Answer**: `1.837`
 
 ## Question 3
 
@@ -89,6 +127,28 @@ calculating the answer.
 - 100
 - 150
 
+### Solution
+
+```python
+for n_estimators in [10, 50, 100, 150]:
+    rf = RandomForestRegressor(n_estimators=n_estimators, random_state=1, n_jobs=-1)
+    rf.fit(X_train, y_train)
+    print(n_estimators, root_mean_squared_error(y_val, rf.predict(X_val)))
+```
+
+**Result** (RMSE per `n_estimators`, raw before rounding):
+
+| `n_estimators` | RMSE |
+| --- | --- |
+| 10 | 1.839383 |
+| 50 | 1.772863 |
+| 100 | 1.767643 |
+| 150 | 1.768109 |
+
+At 3 decimal places, 100 and 150 tie at `1.768`; the raw score breaks the tie
+in favor of 100.
+
+**Answer**: `100`
 
 ## Question 4
 
@@ -108,8 +168,36 @@ What's the best `max_depth`, using the mean RMSE?
 * 20
 * 25
 
+### Solution
 
-# Question 5
+```python
+rmses = {}
+for max_depth in [10, 15, 20, 25]:
+    rmses[max_depth] = {}
+    for n_estimators in [10, 50, 100, 150]:
+        rf = RandomForestRegressor(
+            n_estimators=n_estimators, max_depth=max_depth,
+            random_state=1, n_jobs=-1,
+        )
+        rf.fit(X_train, y_train)
+        rmses[max_depth][n_estimators] = root_mean_squared_error(y_val, rf.predict(X_val))
+
+pd.DataFrame(rmses).mean(axis=0)
+```
+
+**Result** (mean RMSE per `max_depth`, averaged over the four `n_estimators` values):
+
+| `max_depth` | mean RMSE |
+| --- | --- |
+| 10 | 1.754133 |
+| 15 | 1.783670 |
+| 20 | 1.787846 |
+| 25 | 1.786675 |
+
+**Answer**: `10`
+
+
+## Question 5
 
 We can extract feature importance information from tree-based models. 
 
@@ -138,6 +226,25 @@ What's the most important feature (among these 4)?
 * `acceleration`
 * `engine_displacement`	
 
+### Solution
+
+```python
+importances = pd.Series(rf.feature_importances_, index=dv.get_feature_names_out())
+importances[candidates].sort_values(ascending=False)
+```
+
+`feature_importances_` is aligned with `dv.get_feature_names_out()`.
+
+**Result**:
+
+```text
+vehicle_weight         0.203067
+horsepower             0.078468
+engine_displacement    0.061152
+acceleration           0.055342
+```
+
+**Answer**: `vehicle_weight`
 
 ## Question 6
 
@@ -169,6 +276,49 @@ Which eta leads to the best RMSE score on the validation dataset?
 * 0.3
 * 0.1
 * Both give equal value
+
+### Solution
+
+```python
+watchlist = [(dtrain, "train"), (dval, "val")]
+
+xgb_params = {
+    "eta": 0.3,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "objective": "reg:squarederror",
+    "nthread": 8,
+    "seed": 1,
+    "verbosity": 1,
+}
+
+scores = {}
+for eta in [0.3, 0.1]:
+    xgb_params["eta"] = eta
+    results = {}
+    xgb.train(
+        xgb_params, dtrain, num_boost_round=100,
+        evals=watchlist, evals_result=results, verbose_eval=False,
+    )
+    scores[eta] = pd.Series(results["val"]["rmse"], name=f"eta={eta}")
+
+curves = pd.concat(scores.values(), axis=1)
+pd.DataFrame({"final": curves.iloc[-1], "min": curves.min()})
+```
+
+The per-round validation RMSE comes from the `evals_result` argument of
+`xgb.train` (the `evals_result()` method is gone in xgboost 3.x).
+
+**Result**:
+
+| eta | RMSE at round 100 | min RMSE |
+| --- | --- | --- |
+| 0.3 | 1.826458 | 1.732048 |
+| 0.1 | 1.724810 | 1.712171 |
+
+eta `0.1` is lower both at the final round and at its best round.
+
+**Answer**: `0.1`
 
 ## Submit the results
 
