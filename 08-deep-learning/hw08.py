@@ -197,10 +197,10 @@ def _(torch):
             for images, labels in loader:
                 images = images.to(device)
                 labels = labels.float().unsqueeze(1).to(device)
-    
+
                 logits = model(images)
                 loss = criterion(logits, labels)
-    
+
                 loss_sum += loss.item() * images.size(0)
                 correct += ((torch.sigmoid(logits) >= 0.5) == labels).sum().item()
                 total += labels.size(0)
@@ -226,13 +226,13 @@ def _(torch):
             for images, labels in loader:
                 images = images.to(device)
                 labels = labels.float().unsqueeze(1).to(device)
-    
+
                 optimizer.zero_grad()
                 logits = model(images)
                 loss = criterion(logits, labels)
                 loss.backward()
                 optimizer.step()
-    
+
                 loss_sum += loss.item() * images.size(0)
                 correct += ((torch.sigmoid(logits) >= 0.5) == labels).sum().item()
                 total += labels.size(0)
