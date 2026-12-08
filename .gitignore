@@ -65,3 +65,7 @@ mlruns/
 # Obsidian
 .obsidian/
 .playwright-cli/
+
+# Serverless model assets (downloadable, checksummed in asset_manifest.json)
+*.onnx.data
+09-serverless/sample.jpeg
