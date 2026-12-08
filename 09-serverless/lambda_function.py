@@ -10,7 +10,6 @@ import numpy as np
 import onnxruntime as ort
 from PIL import Image
 
-
 MODEL_PATH = Path(
     os.getenv("MODEL_PATH", Path(__file__).with_name("hair_classifier_v1.onnx"))
 )
